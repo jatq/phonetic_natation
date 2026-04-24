@@ -1,55 +1,126 @@
 # 注音服务网页
 
-一个本地优先的单页网页工具，用于给输入文本标注发音：
+一个本地优先的注音与发音标注工具。输入中英混排文本后，网页会根据语言类型自动生成对应的发音结果：
 
 - 中文支持普通话拼音
 - 中文支持粤语拼音
 - 英文支持 IPA 音标
-- 结果支持行内标注和 `Token` 卡片两种视图
+- 支持“行内注音”和“词元卡片”两种结果视图
 
-## 开发命令
+## 项目特色
+
+- 本地运行，无需依赖在线发音 API
+- 适合快速阅读、发音校对和语言学习
+- 支持中英混排文本
+- 词典缺失时不会让整段结果失败
+- 页面已做过一轮视觉升级，适合作为独立工具继续迭代
+
+## 快速开始
+
+### 方式一：直接用启动脚本
+
+```bash
+./start.sh
+```
+
+这个脚本会自动：
+
+1. 切换到项目根目录
+2. 如果没有 `node_modules` 就先执行 `npm install`
+3. 启动开发服务器 `npm run dev -- --host 0.0.0.0`
+
+启动后通常可在浏览器访问：
+
+```bash
+http://localhost:5173/
+```
+
+### 方式二：手动启动
 
 ```bash
 npm install
-npm run dev
+npm run dev -- --host 0.0.0.0
 ```
 
+## 常用命令
+
 ```bash
+npm run dev
 npm run test
 npm run build
+npm run lint
 ```
+
+如果只是本机本地开发，`npm run dev` 也可以直接使用。
 
 ## 当前能力
 
-- 支持中英混排文本
-- 中文文本会按当前模式切换为普通话拼音或粤语拼音
-- 英文单词会用本地词典转换为 IPA
-- 词典缺失时不会中断整段结果，而是保留原词并显示未找到发音
-- 输入区支持一键填充示例文本
+- 输入任意中英混排文本
+- 中文可切换为普通话拼音或粤语拼音
+- 英文自动转为 IPA
+- 结果可在以下两种视图之间切换：
+  - 行内注音：更适合连续阅读
+  - 词元卡片：更适合逐个检查发音细节
+- 支持一键填充示例文本
+- 支持空态、加载态和错误态反馈
 
-## 技术结构
+## 技术栈
 
-- `src/features/annotator/annotateText.ts`
-  - 负责把输入文本串联进分段器与 provider 注册表
-- `src/lib/phonetics/segmentText.ts`
-  - 负责把文本拆成中文、英文、数字、空白和标点 token
-- `src/lib/phonetics/provider.ts`
-  - 负责统一的 provider 接口与注册表
-- `src/lib/phonetics/providers/`
-  - 普通话、粤语、英文三个本地 provider 实现
-- `src/features/annotator/components/`
-  - 输入、模式切换、结果展示组件
+- `React`
+- `TypeScript`
+- `Vite`
+- `Vitest`
+- `pinyin-pro`
+- `to-jyutping`
+- `@lunarisapp/cmudict`
+
+## 项目结构
+
+```text
+src/
+  features/
+    annotator/
+      annotateText.ts               # 注音总编排入口
+      model.ts                      # 视图与业务模型
+      components/                   # 输入区、结果区、切换控件
+  lib/
+    phonetics/
+      segmentText.ts                # 文本分段
+      provider.ts                   # provider 注册与分发
+      fallback.ts                   # 缺失结果回退
+      arpabetToIpa.ts               # 英文词典音素转 IPA
+      providers/
+        mandarin.ts                 # 普通话 provider
+        cantonese.ts                # 粤语 provider
+        english.ts                  # 英文 provider
+  test/
+    setup.ts                        # 测试初始化
+```
+
+## 工作原理
+
+整体流程大致如下：
+
+1. 用户输入文本
+2. `segmentText()` 将文本拆成中文、英文、数字、空白和标点 token
+3. `provider.ts` 根据 token 类型和当前模式选择不同 provider
+4. 中文分别走普通话或粤语 provider，英文走 IPA provider
+5. 最终结果统一输出为标准化 token 列表
+6. 前端根据同一份结果数据渲染两种视图
 
 ## 已知限制
 
-- 中文当前以轻量分段 + 字级标注为主，复杂词级语义和多音字场景仍可能不够理想
-- 粤语默认取主读音，没有在 UI 中展示多候选读音
-- 英文依赖本地 CMUdict，专有名词、缩写和非常见词可能缺失
-- 空白和标点会保留在结果中，但不会生成真实发音
+- 中文当前以轻量分段与字级标注为主，复杂词级语义和多音字场景仍可能不够理想
+- 粤语默认取主读音，当前 UI 不展示多候选读音
+- 英文依赖本地 CMUdict，专有名词、缩写和生僻词可能缺失
+- 空白和标点会保留在结果里，但不会生成真实发音
+- 英文词典包体积较大，构建时会看到较大的 chunk 提示
 
-## 后续扩展
+## 可扩展性
 
-当前架构已经为替换 provider 做了预留。若之后要改成前端调用后端服务，可以复用现有 UI，只替换 provider 注册表：
+当前架构已经为替换 provider 做了预留。后续如果要改成“前端调用后端发音服务”，可以保持 UI 不变，只替换 provider 注册表。
+
+示例：
 
 ```ts
 import { annotateText } from './src/features/annotator/annotateText'
@@ -79,53 +150,15 @@ const registry = createProviderRegistry({
 
 await annotateText('hello world', 'mandarin', registry)
 ```
-# React + TypeScript + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## 适合继续做的方向
 
-Currently, two official plugins are available:
+- 提升多音字和词级上下文判断
+- 为粤语增加多候选读音展示
+- 增加音频播放能力
+- 增加导出或复制标注结果
+- 接入后端服务或更强词典来源
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 仓库说明
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
-```
-
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
-
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+这是一个前端单页应用项目，默认开发方式是通过 Vite 启动本地开发服务器，而不是直接双击 `index.html` 打开。
