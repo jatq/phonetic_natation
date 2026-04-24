@@ -1,0 +1,95 @@
+:root {
+  --bg: #090b12;
+  --bg-elevated: #10131b;
+  --panel: rgba(13, 17, 26, 0.8);
+  --panel-strong: rgba(17, 22, 34, 0.92);
+  --panel-soft: rgba(255, 255, 255, 0.03);
+  --line: rgba(237, 230, 220, 0.12);
+  --line-strong: rgba(237, 230, 220, 0.22);
+  --text-primary: #f6f1e8;
+  --text-secondary: #c8c0b4;
+  --text-tertiary: #8f8a82;
+  --accent: #dfb773;
+  --accent-soft: rgba(223, 183, 115, 0.12);
+  --accent-cool: #9db7ff;
+  --danger: #f3b8b1;
+  --shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
+  --radius-xl: 30px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --font-sans: 'SF Pro Text', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Noto Sans CJK SC', system-ui, sans-serif;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua',
+    'Noto Serif SC', 'Songti SC', Georgia, serif;
+
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--text-primary);
+  background: var(--bg);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(157, 183, 255, 0.18), transparent 34%),
+    radial-gradient(circle at 80% 16%, rgba(223, 183, 115, 0.16), transparent 28%),
+    linear-gradient(180deg, #090b12 0%, #0d1118 42%, #090b12 100%);
+  color: var(--text-primary);
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 72%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button {
+  border: 0;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  font-family: inherit;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease;
+}
+
+textarea,
+input,
+button {
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 2px solid rgba(223, 183, 115, 0.9);
+  outline-offset: 2px;
+}
